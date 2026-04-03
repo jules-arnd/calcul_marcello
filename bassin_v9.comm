@@ -1,0 +1,886 @@
+DEBUT(LANG='FR')
+
+# ==============================================================================
+# BASSIN V11 — MAILLAGE V7 (dalle/voûte coques DKT + BNA tétra + COQUE_MASSIF)
+# ==============================================================================
+
+
+MAIL = LIRE_MAILLAGE(UNITE=20, FORMAT='MED', NOM_MED='BASSIN_COMPLET',
+                     #PARTITIONNEUR='PTSCOTCH'
+                     )  # bassin_complet_v6.med
+
+# ==============================================================================
+# MATÉRIAUX
+# ==============================================================================
+
+BETON_C40 = DEFI_MATERIAU(ELAS=_F(E=35220.E6, NU=0.2, RHO=2500.0))
+BETON_C35 = DEFI_MATERIAU(ELAS=_F(E=34077.E6, NU=0.2, RHO=2500.0))
+BETON_C16 = DEFI_MATERIAU(ELAS=_F(E=29000.E6, NU=0.2, RHO=2500.0))
+
+# Matériau discret pour les SEG2 CB — DIS_CONTACT pour comportement unilatéral
+
+MAT_CB = DEFI_MATERIAU(DIS_CONTACT=_F(RIGI_NOR=1.0))  # raideur pilotée par RIGI_PARASOL
+
+# Liste de temps pour STAT_NON_LINE : t=0.05 mise en contact, t=1.0 chargement complet
+LINST = DEFI_LIST_REEL(VALE=(0.0, 0.05, 1.0))
+
+PAROIS_LISTE = (
+    'paroi_N_z1_1', 'paroi_N_z1_2', 'paroi_N_z1_3', 'paroi_N_z1_4', 'paroi_N_z1_5',
+    'paroi_N_z12_1','paroi_N_z12_2','paroi_N_z12_3','paroi_N_z12_4',
+    'paroi_N_z7_1', 'paroi_N_z7_2', 'paroi_N_z7_3', 'paroi_N_z7_4', 'paroi_N_z7_5',
+    'paroi_N_z74_1','paroi_N_z74_2','paroi_N_z74_3','paroi_N_z74_4',
+    'paroi_N_z4_1', 'paroi_N_z4_2', 'paroi_N_z4_3', 'paroi_N_z4_4',
+    'paroi_N_z4_5', 'paroi_N_z4_6',
+    'paroi_S_z8_1', 'paroi_S_z8_2', 'paroi_S_z8_3', 'paroi_S_z8_4', 'paroi_S_z8_5',
+    'paroi_S_z2_1', 'paroi_S_z2_2', 'paroi_S_z2_3', 'paroi_S_z2_4',
+    'paroi_S_z3_1', 'paroi_S_z3_2', 'paroi_S_z3_3', 'paroi_S_z3_4',
+    'paroi_S_z4_1', 'paroi_S_z4_2', 'paroi_S_z4_3', 'paroi_S_z4_4',
+    'paroi_S_z4_5', 'paroi_S_z4_6',
+)
+
+CHMAT = AFFE_MATERIAU(
+    MAILLAGE=MAIL,
+    AFFE=(
+        _F(GROUP_MA='dalle_superieure', MATER=BETON_C40),
+        _F(GROUP_MA='voute_inferieure', MATER=BETON_C40),
+        _F(GROUP_MA='bna_volume',       MATER=BETON_C16),
+        _F(GROUP_MA=PAROIS_LISTE,       MATER=BETON_C35),
+        _F(GROUP_MA=('seg2_ressorts_zone_1','seg2_ressorts_zone_2',
+                     'seg2_ressorts_zone_3','seg2_ressorts_zone_4',
+                     'seg2_ressorts_zone_7','seg2_ressorts_zone_8'), MATER=MAT_CB),
+    )
+)
+
+# ==============================================================================
+# MODÈLE
+# ==============================================================================
+
+MODELE = AFFE_MODELE(
+    MAILLAGE=MAIL,
+    AFFE=(
+        _F(GROUP_MA='dalle_superieure', PHENOMENE='MECANIQUE', MODELISATION='DKT'),
+        _F(GROUP_MA='voute_inferieure', PHENOMENE='MECANIQUE', MODELISATION='DKT'),
+        _F(GROUP_MA='bna_volume',       PHENOMENE='MECANIQUE', MODELISATION='3D'),
+        _F(GROUP_MA=PAROIS_LISTE,       PHENOMENE='MECANIQUE', MODELISATION='DKT'),
+        _F(GROUP_MA=('seg2_ressorts_zone_1','seg2_ressorts_zone_2','seg2_ressorts_zone_3',
+                     'seg2_ressorts_zone_4','seg2_ressorts_zone_7','seg2_ressorts_zone_8'),
+           PHENOMENE='MECANIQUE', MODELISATION='DIS_T'),
+        _F(GROUP_MA='poi1_parois', PHENOMENE='MECANIQUE', MODELISATION='DIS_T'),
+    )
+)
+
+# ==============================================================================
+# CARACTÉRISTIQUES ÉLÉMENTS
+# ==============================================================================
+
+CARA = AFFE_CARA_ELEM(
+    MODELE=MODELE,
+    COQUE=(
+        _F(GROUP_MA='dalle_superieure', EPAIS=0.6),
+        _F(GROUP_MA='voute_inferieure', EPAIS=1.0),
+        _F(GROUP_MA=PAROIS_LISTE,       EPAIS=1.5),
+    ),
+    RIGI_PARASOL=(
+        _F(GROUP_MA='voute_zone_1', GROUP_MA_SEG2='seg2_ressorts_zone_1',
+        CARA='K_T_D_L', VALE=(0.0, 0.0, 13.7E6),
+        COEF_GROUP=1.0, COOR_CENTRE=(130.0, 0.0, -23.4431)),
+
+        _F(GROUP_MA='voute_zone_2', GROUP_MA_SEG2='seg2_ressorts_zone_2',
+        CARA='K_T_D_L', VALE=(0.0, 0.0,  6.0E6),
+        COEF_GROUP=1.0, COOR_CENTRE=(130.0, 0.0, -23.4431)),
+
+        _F(GROUP_MA='voute_zone_3', GROUP_MA_SEG2='seg2_ressorts_zone_3',
+        CARA='K_T_D_L', VALE=(0.0, 0.0,  9.7E6),
+        COEF_GROUP=1.0, COOR_CENTRE=(130.0, 0.0, -23.4431)),
+
+        _F(GROUP_MA='voute_zone_4', GROUP_MA_SEG2='seg2_ressorts_zone_4',
+        CARA='K_T_D_L', VALE=(0.0, 0.0, 13.2E6),
+        COEF_GROUP=1.0, COOR_CENTRE=(130.0, 0.0, -23.4431)),
+
+        _F(GROUP_MA='voute_zone_7', GROUP_MA_SEG2='seg2_ressorts_zone_7',
+        CARA='K_T_D_L', VALE=(0.0, 0.0,  3.0E6),
+        COEF_GROUP=1.0, COOR_CENTRE=(130.0, 0.0, -23.4431)),
+
+        _F(GROUP_MA='voute_zone_8', GROUP_MA_SEG2='seg2_ressorts_zone_8',
+        CARA='K_T_D_L', VALE=(0.0, 0.0,  3.3E6),
+        COEF_GROUP=1.0, COOR_CENTRE=(130.0, 0.0, -23.4431)),
+),
+    DISCRET=(
+        # Parois moulées — POI1 bilatéraux K_T_D_N
+        _F(GROUP_MA='poi1_paroi_N_z1_1',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0, 1152276261.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z1_2',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   44796709.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z1_3',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,    9407369.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z1_4',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   27036305.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z1_5',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   45457466.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z12_1', REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  198284398.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z12_2', REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   20098370.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z12_3', REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   21438262.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z12_4', REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   45172345.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z7_1',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  132492662.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z7_2',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   23989842.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z7_3',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   49874085.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z7_4',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   54249005.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z7_5',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   45100452.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z74_1', REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  221982152.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z74_2', REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   20872087.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z74_3', REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   21692699.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z74_4', REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   43774648.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z4_1',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  991049382.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z4_2',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  113434726.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z4_3',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  118917893.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z4_4',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  210099660.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z4_5',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  111097733.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_N_z4_6',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  170556066.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z8_1',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0, 1275721953.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z8_2',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   50935816.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z8_3',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   10738825.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z8_4',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   31072736.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z8_5',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   52221453.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z2_1',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  169556424.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z2_2',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  133128926.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z2_3',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  113606079.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z2_4',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   73961554.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z3_1',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  278957195.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z3_2',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   63401610.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z3_3',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   62971200.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z3_4',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,   64834089.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z4_1',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0, 1139063422.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z4_2',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  130395495.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z4_3',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  136630769.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z4_4',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  241495792.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z4_5',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  127652775.0, 0.0)),
+        _F(GROUP_MA='poi1_paroi_S_z4_6',  REPERE='GLOBAL', CARA='K_T_D_N', VALE=(0.0,  196022306.0, 0.0)),
+    )
+)
+
+
+# ==============================================================================
+# LIAISONS CINÉMATIQUES
+# ==============================================================================
+
+# ── Couplage dalle coque DKT / BNA volume 3D ─────────────────────────────────
+# Normale inversée (-Z) car le BNA est sous la dalle
+NOR_DALLE_RAW = CREA_CHAMP(
+    TYPE_CHAM='NOEU_GEOM_R', OPERATION='NORMALE',
+    MODELE=MODELE, GROUP_MA='dalle_superieure', INFO=1)
+NOR_DALLE = CREA_CHAMP(
+    TYPE_CHAM='NOEU_GEOM_R', OPERATION='ASSE',
+    MODELE=MODELE,
+    ASSE=_F(TOUT='OUI', CHAM_GD=NOR_DALLE_RAW, COEF_R=-1.0))
+
+COUP_DALLE_BNA = AFFE_CHAR_MECA(
+    MODELE=MODELE,
+    LIAISON_MAIL=_F(
+        GROUP_MA_MAIT='bna_volume',
+        GROUP_NO_ESCL='dalle_shell_nodes',
+        TYPE_RACCORD='COQUE_MASSIF',
+        EPAIS=0.6,
+        CHAM_NORMALE=NOR_DALLE,
+        DISTANCE_MAX=1.0,
+        DISTANCE_ALARME=0.5,
+    )
+)
+
+# ── Couplage voûte coque DKT / BNA volume 3D ─────────────────────────────────
+# Normale +Z (vers le BNA qui est au-dessus de la voûte)
+NOR_VOUTE_RAW = CREA_CHAMP(
+    TYPE_CHAM='NOEU_GEOM_R', OPERATION='NORMALE',
+    MODELE=MODELE, GROUP_MA='voute_inferieure', INFO=1)
+NOR_VOUTE = CREA_CHAMP(
+    TYPE_CHAM='NOEU_GEOM_R', OPERATION='ASSE',
+    MODELE=MODELE,
+    ASSE=_F(TOUT='OUI', CHAM_GD=NOR_VOUTE_RAW, COEF_R=1.0))
+
+COUP_VOUTE_BNA = AFFE_CHAR_MECA(
+    MODELE=MODELE,
+    LIAISON_MAIL=_F(
+        GROUP_MA_MAIT='bna_volume',
+        GROUP_NO_ESCL='voute_shell_nodes',
+        TYPE_RACCORD='COQUE_MASSIF',
+        EPAIS=1.0,
+        CHAM_NORMALE=NOR_VOUTE,
+        DISTANCE_MAX=1.0,
+        DISTANCE_ALARME=0.5,
+    )
+)
+
+# ── Rotule voûte / parois moulées ─────────────────────────────────────────────
+BC_ROTULE = AFFE_CHAR_MECA(
+    MODELE=MODELE,
+    LIAISON_MAIL=_F(
+        GROUP_MA_MAIT='jonction_voute_faces',
+        GROUP_NO_ESCL='jonction_parois_nodes',
+        TYPE_RACCORD='COQUE',
+        DISTANCE_MAX=1.0,
+        DISTANCE_ALARME=0.6,
+    )
+)
+
+# ==============================================================================
+# CHARGES ÉLÉMENTAIRES
+# ==============================================================================
+
+# ── Poids propre vide ELS (g = 9.810 m/s²) ───────────────────────────────────
+LC_PP_VIDE = AFFE_CHAR_MECA(MODELE=MODELE,
+    PESANTEUR=_F(GRAVITE=9.810, DIRECTION=(0.0, 0.0, -1.0)))
+
+# ── Poids propre plein ELS (0.58 × g = 5.690 m/s²) ───────────────────────────
+LC_PP_ELS_PLEIN = AFFE_CHAR_MECA(MODELE=MODELE,
+    PESANTEUR=_F(GRAVITE=5.690, DIRECTION=(0.0, 0.0, -1.0)))
+
+# ── Poids propre vide ELU (1.35 × g = 13.244 m/s²) ──────────────────────────
+LC_PP_ELU_VIDE = AFFE_CHAR_MECA(MODELE=MODELE,
+    PESANTEUR=_F(GRAVITE=13.244, DIRECTION=(0.0, 0.0, -1.0)))
+
+# ── Poids propre plein ELU (1.35×0.58 × g = 7.681 m/s²) ─────────────────────
+LC_PP_ELU_PLEIN = AFFE_CHAR_MECA(MODELE=MODELE,
+    PESANTEUR=_F(GRAVITE=7.681, DIRECTION=(0.0, 0.0, -1.0)))
+
+# ── Réengraissement vide ELS (1.0 × 292 950 Pa) ──────────────────────────────
+REENGR_VIDE_ELS = FORMULE(NOM_PARA=('X','Y','Z'),
+    VALE='292950.0 if ((29.0<=Y<=32.25) or (-32.25<=Y<=-29.0)) else 0.0')
+LC3_REENGR_VIDE_ELS = AFFE_CHAR_MECA_F(MODELE=MODELE,
+    FORCE_COQUE=_F(GROUP_MA='dalle_superieure', PRES=REENGR_VIDE_ELS))
+
+# ── Réengraissement plein ELS (0.58 × 292 950 = 169 911 Pa) ──────────────────
+REENGR_ELS_PLEIN = FORMULE(NOM_PARA=('X','Y','Z'),
+    VALE='169911.0 if ((29.0<=Y<=32.25) or (-32.25<=Y<=-29.0)) else 0.0')
+LC3_REENGR_ELS_PLEIN = AFFE_CHAR_MECA_F(MODELE=MODELE,
+    FORCE_COQUE=_F(GROUP_MA='dalle_superieure', PRES=REENGR_ELS_PLEIN))
+
+# ── Réengraissement vide ELU (1.35 × 292 950 = 395 483 Pa) ──────────────────
+REENGR_ELU_VIDE = FORMULE(NOM_PARA=('X','Y','Z'),
+    VALE='395483.0 if ((29.0<=Y<=32.25) or (-32.25<=Y<=-29.0)) else 0.0')
+LC3_REENGR_ELU_VIDE = AFFE_CHAR_MECA_F(MODELE=MODELE,
+    FORCE_COQUE=_F(GROUP_MA='dalle_superieure', PRES=REENGR_ELU_VIDE))
+
+# ── Réengraissement plein ELU (1.35×0.58 × 292 950 = 229 380 Pa) ─────────────
+REENGR_ELU_PLEIN = FORMULE(NOM_PARA=('X','Y','Z'),
+    VALE='229380.0 if ((29.0<=Y<=32.25) or (-32.25<=Y<=-29.0)) else 0.0')
+LC3_REENGR_ELU_PLEIN = AFFE_CHAR_MECA_F(MODELE=MODELE,
+    FORCE_COQUE=_F(GROUP_MA='dalle_superieure', PRES=REENGR_ELU_PLEIN))
+
+# ── Sous-pression ELS (γ_eau=10000 N/m³, PHE=+1.75m NGF) ────────────────────
+# Signe négatif → force ascendante (+Z).
+SOUSPRES = FORMULE(NOM_PARA=('X','Y','Z'),
+    VALE='-10000.0*(1.75 - Z) if Z < 1.75 else 0.0')
+LC5_SOUSPRES = AFFE_CHAR_MECA_F(MODELE=MODELE,
+    FORCE_COQUE=_F(GROUP_MA='voute_inferieure', PRES=SOUSPRES), INFO=2)
+
+# ── Sous-pression ELU (1.5 × ELS) ────────────────────────────────────────────
+SOUSPRES_ELU = FORMULE(NOM_PARA=('X','Y','Z'),
+    VALE='-15000.0*(1.75 - Z) if Z < 1.75 else 0.0')
+LC5_SOUSPRES_ELU = AFFE_CHAR_MECA_F(MODELE=MODELE,
+    FORCE_COQUE=_F(GROUP_MA='voute_inferieure', PRES=SOUSPRES_ELU), INFO=2)
+
+# ── Attinage ELS (7 zones Sofistik, bassin vide) ──────────────────────────────
+ATTIN = FORMULE(NOM_PARA=('X','Y','Z'),
+    VALE='2500000.0 if (237.5<=X<=258.5 and abs(Y)<=1.62) else (380000.0 if (189.5<=X<=237.5 and ((189.5<=X<=232.0 and abs(Y)<=(12.38+(1.62-12.38)*(X-189.5)/(232.0-189.5))) or (232.0<X<=237.5 and abs(Y)<=1.62))) else (160000.0 if (171.25<=X<=189.5 and abs(Y)<=(17.0+(12.38-17.0)*(X-171.25)/(189.5-171.25))) else (160000.0 if (140.5<=X<=171.25 and abs(Y)<=17.0) else (160000.0 if (84.5<=X<=140.5 and abs(Y)<=(7.72+(17.0-7.72)*(X-84.5)/(140.5-84.5))) else (350000.0 if (67.5<=X<=84.5 and abs(Y)<=(4.9+(7.72-4.9)*(X-67.5)/(84.5-67.5))) else (600000.0 if (0.0<=X<=67.5 and ((0.0<=X<=49.0 and abs(Y)<=(1.4+(1.84-1.4)*X/49.0)) or (49.0<X<=67.5 and abs(Y)<=(1.84+(4.9-1.84)*(X-49.0)/(67.5-49.0))))) else 0.0))))))'
+)
+LC6_ATTIN = AFFE_CHAR_MECA_F(MODELE=MODELE,
+    FORCE_COQUE=_F(GROUP_MA='dalle_superieure', PRES=ATTIN))
+
+# ── Attinage ELU (1.5 × ELS) ─────────────────────────────────────────────────
+ATTIN_ELU = FORMULE(NOM_PARA=('X','Y','Z'),
+    VALE='1.5*(2500000.0 if (237.5<=X<=258.5 and abs(Y)<=1.62) else (380000.0 if (189.5<=X<=237.5 and ((189.5<=X<=232.0 and abs(Y)<=(12.38+(1.62-12.38)*(X-189.5)/(232.0-189.5))) or (232.0<X<=237.5 and abs(Y)<=1.62))) else (160000.0 if (171.25<=X<=189.5 and abs(Y)<=(17.0+(12.38-17.0)*(X-171.25)/(189.5-171.25))) else (160000.0 if (140.5<=X<=171.25 and abs(Y)<=17.0) else (160000.0 if (84.5<=X<=140.5 and abs(Y)<=(7.72+(17.0-7.72)*(X-84.5)/(140.5-84.5))) else (350000.0 if (67.5<=X<=84.5 and abs(Y)<=(4.9+(7.72-4.9)*(X-67.5)/(84.5-67.5))) else (600000.0 if (0.0<=X<=67.5 and ((0.0<=X<=49.0 and abs(Y)<=(1.4+(1.84-1.4)*X/49.0)) or (49.0<X<=67.5 and abs(Y)<=(1.84+(4.9-1.84)*(X-49.0)/(67.5-49.0))))) else 0.0)))))))'
+)
+LC6_ATTIN_ELU = AFFE_CHAR_MECA_F(MODELE=MODELE,
+    FORCE_COQUE=_F(GROUP_MA='dalle_superieure', PRES=ATTIN_ELU))
+
+# ── Stockage ELS (40 kN/m²) ───────────────────────────────────────────────────
+LC7_STOCK = AFFE_CHAR_MECA(MODELE=MODELE,
+    PRES_REP=_F(GROUP_MA='dalle_superieure', PRES=40000.0))
+
+# ── Stockage ELU (1.5 × 40 = 60 kN/m²) ──────────────────────────────────────
+LC7_STOCK_ELU = AFFE_CHAR_MECA(MODELE=MODELE,
+    PRES_REP=_F(GROUP_MA='dalle_superieure', PRES=60000.0))
+
+# ==============================================================================
+# RÉSOLUTIONS — CAS DE CHARGE INDIVIDUELS
+# ==============================================================================
+
+# Blocage des nœuds inférieurs des SEG2 (extrémité sol, hors structure)
+CL_BASE_CB = AFFE_CHAR_MECA(
+    MODELE=MODELE,
+    DDL_IMPO=_F(GROUP_NO='base_seg2_cb', DX=0.0, DY=0.0, DZ=0.0)
+)
+
+# Tuple des groupes SEG2 CB (réutilisé dans COMPORTEMENT de STAT_NON_LINE)
+SEG2_CB_GRP = ('seg2_ressorts_zone_1','seg2_ressorts_zone_2',
+               'seg2_ressorts_zone_3','seg2_ressorts_zone_4',
+               'seg2_ressorts_zone_7','seg2_ressorts_zone_8')
+
+# Tuple des groupes structuraux (ELAS) pour COMPORTEMENT
+STRUCT_GRP = ('dalle_superieure','voute_inferieure','bna_volume','poi1_parois') + PAROIS_LISTE
+
+SOLV = _F(METHODE='MUMPS', RENUM='AUTO')
+
+# Précharge sol↔voûte : engage les ressorts DIS_CHOC avant les chargements physiques
+LC_PRECONTACT = AFFE_CHAR_MECA(
+    MODELE=MODELE,
+    FORCE_COQUE=_F(GROUP_MA='voute_inferieure', PRES=1000.0)  # 1 kPa — engage les ressorts
+)
+
+EXCIT_BASE = (
+    _F(CHARGE=COUP_DALLE_BNA,   TYPE_CHARGE='FIXE_CSTE'),
+    _F(CHARGE=COUP_VOUTE_BNA,   TYPE_CHARGE='FIXE_CSTE'),
+    _F(CHARGE=BC_ROTULE,        TYPE_CHARGE='FIXE_CSTE'),
+    _F(CHARGE=CL_BASE_CB,       TYPE_CHARGE='FIXE_CSTE'),
+    _F(CHARGE=LC_PRECONTACT,    TYPE_CHARGE='FIXE_CSTE'),
+)
+
+# LC5 : vide + SousPres 
+RESU_LC5 = STAT_NON_LINE(MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA,
+    EXCIT=EXCIT_BASE + (
+        _F(CHARGE=LC_PP_VIDE),
+        _F(CHARGE=LC3_REENGR_VIDE_ELS),
+        _F(CHARGE=LC5_SOUSPRES),
+    ),
+    COMPORTEMENT=(
+        _F(RELATION='ELAS',     GROUP_MA=STRUCT_GRP),
+        _F(RELATION='DIS_CHOC', GROUP_MA=SEG2_CB_GRP),
+    ),
+    INCREMENT=_F(LIST_INST=LINST),
+    METHODE='NEWTON',
+    NEWTON=_F(MATRICE='TANGENTE', REAC_ITER=1),
+    CONVERGENCE=_F(ITER_GLOB_MAXI=50, RESI_GLOB_RELA=1e-6),
+    SOLVEUR=_F(METHODE='MUMPS', STOP_SINGULIER='NON'),
+    INFO=1)
+IMPR_RESU(FORMAT='MED', UNITE=82,
+    RESU=_F(RESULTAT=RESU_LC5, NOM_CHAM='DEPL', CARA_ELEM=CARA))
+
+RESU_LC6 = STAT_NON_LINE(MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA,
+    EXCIT=EXCIT_BASE + (
+        _F(CHARGE=LC_PP_VIDE),
+        _F(CHARGE=LC3_REENGR_VIDE_ELS),
+        _F(CHARGE=LC6_ATTIN),
+    ),
+    COMPORTEMENT=(
+        _F(RELATION='ELAS',     GROUP_MA=STRUCT_GRP),
+        _F(RELATION='DIS_CHOC', GROUP_MA=SEG2_CB_GRP),
+    ),
+    INCREMENT=_F(LIST_INST=LINST),
+    METHODE='NEWTON',
+    NEWTON=_F(MATRICE='TANGENTE', REAC_ITER=1),
+    CONVERGENCE=_F(ITER_GLOB_MAXI=50, RESI_GLOB_RELA=1e-6),
+    SOLVEUR=_F(METHODE='MUMPS', STOP_SINGULIER='NON'),
+    INFO=1)
+IMPR_RESU(FORMAT='MED', UNITE=83,
+    RESU=_F(RESULTAT=RESU_LC6, NOM_CHAM='DEPL', CARA_ELEM=CARA))
+
+RESU_LC7 = STAT_NON_LINE(MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA,
+    EXCIT=EXCIT_BASE + (
+        _F(CHARGE=LC_PP_VIDE),
+        _F(CHARGE=LC3_REENGR_VIDE_ELS),
+        _F(CHARGE=LC7_STOCK),
+    ),
+    COMPORTEMENT=(
+        _F(RELATION='ELAS',     GROUP_MA=STRUCT_GRP),
+        _F(RELATION='DIS_CHOC', GROUP_MA=SEG2_CB_GRP),
+    ),
+    INCREMENT=_F(LIST_INST=LINST),
+    METHODE='NEWTON',
+    NEWTON=_F(MATRICE='TANGENTE', REAC_ITER=1),
+    CONVERGENCE=_F(ITER_GLOB_MAXI=50, RESI_GLOB_RELA=1e-6),
+    SOLVEUR=_F(METHODE='MUMPS', STOP_SINGULIER='NON'),
+    INFO=1)
+IMPR_RESU(FORMAT='MED', UNITE=84,
+    RESU=_F(RESULTAT=RESU_LC7, NOM_CHAM='DEPL', CARA_ELEM=CARA))
+
+# ==============================================================================
+# COMBINAISONS ELS
+# ==============================================================================
+
+COMB_ELS_VIDE_SP = STAT_NON_LINE(MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA,
+    EXCIT=EXCIT_BASE + (
+        _F(CHARGE=LC_PP_VIDE),
+        _F(CHARGE=LC3_REENGR_VIDE_ELS),
+        _F(CHARGE=LC5_SOUSPRES),
+    ),
+    COMPORTEMENT=(
+        _F(RELATION='ELAS',     GROUP_MA=STRUCT_GRP),
+        _F(RELATION='DIS_CHOC', GROUP_MA=SEG2_CB_GRP),
+    ),
+    INCREMENT=_F(LIST_INST=LINST),
+    METHODE='NEWTON',
+    NEWTON=_F(MATRICE='TANGENTE', REAC_ITER=1),
+    CONVERGENCE=_F(ITER_GLOB_MAXI=50, RESI_GLOB_RELA=1e-6),
+    SOLVEUR=_F(METHODE='MUMPS', STOP_SINGULIER='NON'),
+    INFO=1)
+
+COMB_ELS_VIDE_AT = STAT_NON_LINE(MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA,
+    EXCIT=EXCIT_BASE + (
+        _F(CHARGE=LC_PP_VIDE),
+        _F(CHARGE=LC3_REENGR_VIDE_ELS),
+        _F(CHARGE=LC6_ATTIN),
+    ),
+    COMPORTEMENT=(
+        _F(RELATION='ELAS',     GROUP_MA=STRUCT_GRP),
+        _F(RELATION='DIS_CHOC', GROUP_MA=SEG2_CB_GRP),
+    ),
+    INCREMENT=_F(LIST_INST=LINST),
+    METHODE='NEWTON',
+    NEWTON=_F(MATRICE='TANGENTE', REAC_ITER=1),
+    CONVERGENCE=_F(ITER_GLOB_MAXI=50, RESI_GLOB_RELA=1e-6),
+    SOLVEUR=_F(METHODE='MUMPS', STOP_SINGULIER='NON'),
+    INFO=1)
+
+COMB_ELS_VIDE_ST = STAT_NON_LINE(MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA,
+    EXCIT=EXCIT_BASE + (
+        _F(CHARGE=LC_PP_VIDE),
+        _F(CHARGE=LC3_REENGR_VIDE_ELS),
+        _F(CHARGE=LC7_STOCK),
+    ),
+    COMPORTEMENT=(
+        _F(RELATION='ELAS',     GROUP_MA=STRUCT_GRP),
+        _F(RELATION='DIS_CHOC', GROUP_MA=SEG2_CB_GRP),
+    ),
+    INCREMENT=_F(LIST_INST=LINST),
+    METHODE='NEWTON',
+    NEWTON=_F(MATRICE='TANGENTE', REAC_ITER=1),
+    CONVERGENCE=_F(ITER_GLOB_MAXI=50, RESI_GLOB_RELA=1e-6),
+    SOLVEUR=_F(METHODE='MUMPS', STOP_SINGULIER='NON'),
+    INFO=1)
+
+COMB_ELS_PLEIN = STAT_NON_LINE(MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA,
+    EXCIT=EXCIT_BASE + (
+        _F(CHARGE=LC_PP_ELS_PLEIN),
+        _F(CHARGE=LC3_REENGR_ELS_PLEIN),
+    ),
+    COMPORTEMENT=(
+        _F(RELATION='ELAS',     GROUP_MA=STRUCT_GRP),
+        _F(RELATION='DIS_CHOC', GROUP_MA=SEG2_CB_GRP),
+    ),
+    INCREMENT=_F(LIST_INST=LINST),
+    METHODE='NEWTON',
+    NEWTON=_F(MATRICE='TANGENTE', REAC_ITER=1),
+    CONVERGENCE=_F(ITER_GLOB_MAXI=50, RESI_GLOB_RELA=1e-6),
+    SOLVEUR=_F(METHODE='MUMPS', STOP_SINGULIER='NON'),
+    INFO=1)
+
+# ==============================================================================
+# COMBINAISONS ELU
+# ==============================================================================
+
+COMB_ELU_VIDE_AT = STAT_NON_LINE(MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA,
+    EXCIT=EXCIT_BASE + (
+        _F(CHARGE=LC_PP_ELU_VIDE),
+        _F(CHARGE=LC3_REENGR_ELU_VIDE),
+        _F(CHARGE=LC6_ATTIN_ELU),
+    ),
+    COMPORTEMENT=(
+        _F(RELATION='ELAS',     GROUP_MA=STRUCT_GRP),
+        _F(RELATION='DIS_CHOC', GROUP_MA=SEG2_CB_GRP),
+    ),
+    INCREMENT=_F(LIST_INST=LINST),
+    METHODE='NEWTON',
+    NEWTON=_F(MATRICE='TANGENTE', REAC_ITER=1),
+    CONVERGENCE=_F(ITER_GLOB_MAXI=50, RESI_GLOB_RELA=1e-6),
+    SOLVEUR=_F(METHODE='MUMPS', STOP_SINGULIER='NON'),
+    INFO=1)
+
+COMB_ELU_VIDE_SP = STAT_NON_LINE(MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA,
+    EXCIT=EXCIT_BASE + (
+        _F(CHARGE=LC_PP_VIDE),
+        _F(CHARGE=LC3_REENGR_VIDE_ELS),
+        _F(CHARGE=LC5_SOUSPRES_ELU),
+    ),
+    COMPORTEMENT=(
+        _F(RELATION='ELAS',     GROUP_MA=STRUCT_GRP),
+        _F(RELATION='DIS_CHOC', GROUP_MA=SEG2_CB_GRP),
+    ),
+    INCREMENT=_F(LIST_INST=LINST),
+    METHODE='NEWTON',
+    NEWTON=_F(MATRICE='TANGENTE', REAC_ITER=1),
+    CONVERGENCE=_F(ITER_GLOB_MAXI=50, RESI_GLOB_RELA=1e-6),
+    SOLVEUR=_F(METHODE='MUMPS', STOP_SINGULIER='NON'),
+    INFO=1)
+
+COMB_ELU_VIDE_ST = STAT_NON_LINE(MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA,
+    EXCIT=EXCIT_BASE + (
+        _F(CHARGE=LC_PP_ELU_VIDE),
+        _F(CHARGE=LC3_REENGR_ELU_VIDE),
+        _F(CHARGE=LC7_STOCK_ELU),
+    ),
+    COMPORTEMENT=(
+        _F(RELATION='ELAS',     GROUP_MA=STRUCT_GRP),
+        _F(RELATION='DIS_CHOC', GROUP_MA=SEG2_CB_GRP),
+    ),
+    INCREMENT=_F(LIST_INST=LINST),
+    METHODE='NEWTON',
+    NEWTON=_F(MATRICE='TANGENTE', REAC_ITER=1),
+    CONVERGENCE=_F(ITER_GLOB_MAXI=50, RESI_GLOB_RELA=1e-6),
+    SOLVEUR=_F(METHODE='MUMPS', STOP_SINGULIER='NON'),
+    INFO=1)
+
+COMB_ELU_VIDE_PP = STAT_NON_LINE(MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA,
+    EXCIT=EXCIT_BASE + (
+        _F(CHARGE=LC_PP_ELU_VIDE),
+        _F(CHARGE=LC3_REENGR_ELU_VIDE),
+    ),
+    COMPORTEMENT=(
+        _F(RELATION='ELAS',     GROUP_MA=STRUCT_GRP),
+        _F(RELATION='DIS_CHOC', GROUP_MA=SEG2_CB_GRP),
+    ),
+    INCREMENT=_F(LIST_INST=LINST),
+    METHODE='NEWTON',
+    NEWTON=_F(MATRICE='TANGENTE', REAC_ITER=1),
+    CONVERGENCE=_F(ITER_GLOB_MAXI=50, RESI_GLOB_RELA=1e-6),
+    SOLVEUR=_F(METHODE='MUMPS', STOP_SINGULIER='NON'),
+    INFO=1)
+
+COMB_ELU_PLEIN = STAT_NON_LINE(MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA,
+    EXCIT=EXCIT_BASE + (
+        _F(CHARGE=LC_PP_ELU_PLEIN),
+        _F(CHARGE=LC3_REENGR_ELU_PLEIN),
+    ),
+    COMPORTEMENT=(
+        _F(RELATION='ELAS',     GROUP_MA=STRUCT_GRP),
+        _F(RELATION='DIS_CHOC', GROUP_MA=SEG2_CB_GRP),
+    ),
+    INCREMENT=_F(LIST_INST=LINST),
+    METHODE='NEWTON',
+    NEWTON=_F(MATRICE='TANGENTE', REAC_ITER=1),
+    CONVERGENCE=_F(ITER_GLOB_MAXI=50, RESI_GLOB_RELA=1e-6),
+    SOLVEUR=_F(METHODE='MUMPS', STOP_SINGULIER='NON'),
+    INFO=1)
+
+# ==============================================================================
+# POST-TRAITEMENTS MÉCANIQUES
+# ==============================================================================
+
+# ELS
+COMB_ELS_VIDE_SP = CALC_CHAMP(
+    reuse=COMB_ELS_VIDE_SP, RESULTAT=COMB_ELS_VIDE_SP,
+    CONTRAINTE=('SIGM_ELNO','SIGM_NOEU','EFGE_ELNO','EFGE_NOEU'),
+    FORCE=('REAC_NODA',),
+)
+COMB_ELS_VIDE_AT = CALC_CHAMP(
+    reuse=COMB_ELS_VIDE_AT, RESULTAT=COMB_ELS_VIDE_AT,
+    CONTRAINTE=('SIGM_ELNO','SIGM_NOEU','EFGE_ELNO','EFGE_NOEU'),
+    FORCE=('REAC_NODA',),
+)
+COMB_ELS_VIDE_ST = CALC_CHAMP(
+    reuse=COMB_ELS_VIDE_ST, RESULTAT=COMB_ELS_VIDE_ST,
+    CONTRAINTE=('SIGM_ELNO','SIGM_NOEU','EFGE_ELNO','EFGE_NOEU'),
+    FORCE=('REAC_NODA',),
+)
+COMB_ELS_PLEIN = CALC_CHAMP(
+    reuse=COMB_ELS_PLEIN, RESULTAT=COMB_ELS_PLEIN,
+    CONTRAINTE=('SIGM_ELNO','SIGM_NOEU','EFGE_ELNO','EFGE_NOEU'),
+    FORCE=('REAC_NODA',),
+)
+
+# ELU
+COMB_ELU_VIDE_AT = CALC_CHAMP(
+    reuse=COMB_ELU_VIDE_AT, RESULTAT=COMB_ELU_VIDE_AT,
+    CONTRAINTE=('SIGM_ELNO','SIGM_NOEU','EFGE_ELNO','EFGE_NOEU'),
+)
+COMB_ELU_VIDE_SP = CALC_CHAMP(
+    reuse=COMB_ELU_VIDE_SP, RESULTAT=COMB_ELU_VIDE_SP,
+    CONTRAINTE=('SIGM_ELNO','SIGM_NOEU','EFGE_ELNO','EFGE_NOEU'),
+)
+COMB_ELU_VIDE_ST = CALC_CHAMP(
+    reuse=COMB_ELU_VIDE_ST, RESULTAT=COMB_ELU_VIDE_ST,
+    CONTRAINTE=('SIGM_ELNO','SIGM_NOEU','EFGE_ELNO','EFGE_NOEU'),
+)
+COMB_ELU_VIDE_PP = CALC_CHAMP(
+    reuse=COMB_ELU_VIDE_PP, RESULTAT=COMB_ELU_VIDE_PP,
+    CONTRAINTE=('SIGM_ELNO','SIGM_NOEU','EFGE_ELNO','EFGE_NOEU'),
+)
+COMB_ELU_PLEIN = CALC_CHAMP(
+    reuse=COMB_ELU_PLEIN, RESULTAT=COMB_ELU_PLEIN,
+    CONTRAINTE=('SIGM_ELNO','SIGM_NOEU','EFGE_ELNO','EFGE_NOEU'),
+)
+
+# ==============================================================================
+# FERRAILLAGE EC2
+# ==============================================================================
+
+# ── Extraction des champs EFGE_ELNO sources ───────────────────────────────────
+# Nécessaire pour CREA_RESU : on extrait le champ EFGE_ELNO de chaque combi
+
+CH_ELU_AT = CREA_CHAMP(TYPE_CHAM='ELNO_SIEF_R', OPERATION='EXTR',
+    RESULTAT=COMB_ELU_VIDE_AT, NOM_CHAM='EFGE_ELNO', INST=1.0)
+CH_ELS_AT = CREA_CHAMP(TYPE_CHAM='ELNO_SIEF_R', OPERATION='EXTR',
+    RESULTAT=COMB_ELS_VIDE_AT, NOM_CHAM='EFGE_ELNO', INST=1.0)
+CH_ELU_SP = CREA_CHAMP(TYPE_CHAM='ELNO_SIEF_R', OPERATION='EXTR',
+    RESULTAT=COMB_ELU_VIDE_SP, NOM_CHAM='EFGE_ELNO', INST=1.0)
+CH_ELS_SP = CREA_CHAMP(TYPE_CHAM='ELNO_SIEF_R', OPERATION='EXTR',
+    RESULTAT=COMB_ELS_VIDE_SP, NOM_CHAM='EFGE_ELNO', INST=1.0)
+
+# ── Création des résultats dédiés au ferraillage ──────────────────────────────
+FERRO_DALLE_ELU = CREA_RESU(OPERATION='AFFE', TYPE_RESU='EVOL_ELAS',
+    NOM_CHAM='EFGE_ELNO',
+    AFFE=_F(CHAM_GD=CH_ELU_AT, MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA, INST=1.0))
+FERRO_DALLE_ELS = CREA_RESU(OPERATION='AFFE', TYPE_RESU='EVOL_ELAS',
+    NOM_CHAM='EFGE_ELNO',
+    AFFE=_F(CHAM_GD=CH_ELS_AT, MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA, INST=1.0))
+FERRO_DALLE_QP = CREA_RESU(OPERATION='AFFE', TYPE_RESU='EVOL_ELAS',
+    NOM_CHAM='EFGE_ELNO',
+    AFFE=_F(CHAM_GD=CH_ELS_AT, MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA, INST=1.0))
+FERRO_VOUTE_ELU = CREA_RESU(OPERATION='AFFE', TYPE_RESU='EVOL_ELAS',
+    NOM_CHAM='EFGE_ELNO',
+    AFFE=_F(CHAM_GD=CH_ELU_SP, MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA, INST=1.0))
+FERRO_VOUTE_ELS = CREA_RESU(OPERATION='AFFE', TYPE_RESU='EVOL_ELAS',
+    NOM_CHAM='EFGE_ELNO',
+    AFFE=_F(CHAM_GD=CH_ELS_SP, MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA, INST=1.0))
+FERRO_VOUTE_QP = CREA_RESU(OPERATION='AFFE', TYPE_RESU='EVOL_ELAS',
+    NOM_CHAM='EFGE_ELNO',
+    AFFE=_F(CHAM_GD=CH_ELS_SP, MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA, INST=1.0))
+FERRO_PAROIS_ELU = CREA_RESU(OPERATION='AFFE', TYPE_RESU='EVOL_ELAS',
+    NOM_CHAM='EFGE_ELNO',
+    AFFE=_F(CHAM_GD=CH_ELU_AT, MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA, INST=1.0))
+FERRO_PAROIS_ELS = CREA_RESU(OPERATION='AFFE', TYPE_RESU='EVOL_ELAS',
+    NOM_CHAM='EFGE_ELNO',
+    AFFE=_F(CHAM_GD=CH_ELS_AT, MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA, INST=1.0))
+FERRO_PAROIS_QP = CREA_RESU(OPERATION='AFFE', TYPE_RESU='EVOL_ELAS',
+    NOM_CHAM='EFGE_ELNO',
+    AFFE=_F(CHAM_GD=CH_ELS_AT, MODELE=MODELE, CHAM_MATER=CHMAT, CARA_ELEM=CARA, INST=1.0))
+
+# ── Dalle C40/50, ep=0.60m ────────────────────────────────────────────────────
+FERRO_DALLE_ELU = CALC_FERRAILLAGE(
+    reuse=FERRO_DALLE_ELU,
+    RESULTAT=FERRO_DALLE_ELU, CARA_ELEM=CARA,
+    CODIFICATION='EC2', TYPE_COMB='ELU',
+    UNITE_CONTRAINTE='Pa', UNITE_DIMENSION='m', INST=1.0,
+    AFFE=_F(GROUP_MA='dalle_superieure', TYPE_STRUCTURE='2D',
+            C_INF=0.065, C_SUP=0.065, FCK=40.0E6, FYK=500.0E6,
+            GAMMA_S=1.15, GAMMA_C=1.5, ALPHA_CC=0.85, EYS=200000.0E6,
+            FERR_COMP='OUI', EPURE_CISA='OUI', RHO_ACIER=7850.0,
+            FERR_MIN='CODE',))
+
+FERRO_DALLE_ELS = CALC_FERRAILLAGE(
+    reuse=FERRO_DALLE_ELS,
+    RESULTAT=FERRO_DALLE_ELS, CARA_ELEM=CARA,
+    CODIFICATION='EC2', TYPE_COMB='ELS',
+    UNITE_CONTRAINTE='Pa', UNITE_DIMENSION='m', INST=1.0,
+    AFFE=_F(GROUP_MA='dalle_superieure', TYPE_STRUCTURE='2D',
+            C_INF=0.065, C_SUP=0.065, FCK=40.0E6, FYK=500.0E6,
+            GAMMA_S=1.15, GAMMA_C=1.5, ALPHA_CC=0.85, EYS=200000.0E6,
+            ALPHA_E=15.0, SIGS_ELS=200.0E6,
+            SIGC_INF_ELS=18.0E6, SIGC_SUP_ELS=18.0E6,
+            FERR_COMP='OUI', FERR_MIN='CODE',))
+
+FERRO_DALLE_QP = CALC_FERRAILLAGE(
+    reuse=FERRO_DALLE_QP,
+    RESULTAT=FERRO_DALLE_QP, CARA_ELEM=CARA,
+    CODIFICATION='EC2', TYPE_COMB='ELS_QP',
+    UNITE_CONTRAINTE='Pa', UNITE_DIMENSION='m', INST=1.0,
+    AFFE=_F(GROUP_MA='dalle_superieure', TYPE_STRUCTURE='2D',
+            C_INF=0.065, C_SUP=0.065, FCK=40.0E6, FYK=500.0E6,
+            GAMMA_S=1.15, GAMMA_C=1.5, ALPHA_CC=0.85, EYS=200000.0E6,
+            ALPHA_E=15.0, SIGS_ELS=200.0E6,
+            SIGC_INF_ELS=18.0E6, SIGC_SUP_ELS=18.0E6,
+            WMAX_INF=2.0E-4, WMAX_SUP=2.0E-4,
+            SIGC_ELS_QP=18.0E6, KT=0.4,
+            PHI_INF_X=0.040, PHI_SUP_X=0.040,
+            PHI_INF_Y=0.040, PHI_SUP_Y=0.040,
+            FERR_COMP='OUI', FERR_MIN='CODE',))
+
+# ── Voûte C40/50, ep=1.00m ────────────────────────────────────────────────────
+FERRO_VOUTE_ELU = CALC_FERRAILLAGE(
+    reuse=FERRO_VOUTE_ELU,
+    RESULTAT=FERRO_VOUTE_ELU, CARA_ELEM=CARA,
+    CODIFICATION='EC2', TYPE_COMB='ELU',
+    UNITE_CONTRAINTE='Pa', UNITE_DIMENSION='m', INST=1.0,
+    AFFE=_F(GROUP_MA='voute_inferieure', TYPE_STRUCTURE='2D',
+            C_INF=0.065, C_SUP=0.065, FCK=40.0E6, FYK=500.0E6,
+            GAMMA_S=1.15, GAMMA_C=1.5, ALPHA_CC=0.85, EYS=200000.0E6,
+            FERR_COMP='OUI', EPURE_CISA='OUI', RHO_ACIER=7850.0,
+            FERR_MIN='CODE',))
+
+FERRO_VOUTE_ELS = CALC_FERRAILLAGE(
+    reuse=FERRO_VOUTE_ELS,
+    RESULTAT=FERRO_VOUTE_ELS, CARA_ELEM=CARA,
+    CODIFICATION='EC2', TYPE_COMB='ELS',
+    UNITE_CONTRAINTE='Pa', UNITE_DIMENSION='m', INST=1.0,
+    AFFE=_F(GROUP_MA='voute_inferieure', TYPE_STRUCTURE='2D',
+            C_INF=0.065, C_SUP=0.065, FCK=40.0E6, FYK=500.0E6,
+            GAMMA_S=1.15, GAMMA_C=1.5, ALPHA_CC=0.85, EYS=200000.0E6,
+            ALPHA_E=15.0, SIGS_ELS=200.0E6,
+            SIGC_INF_ELS=18.0E6, SIGC_SUP_ELS=18.0E6,
+            FERR_COMP='OUI', FERR_MIN='CODE',))
+
+FERRO_VOUTE_QP = CALC_FERRAILLAGE(
+    reuse=FERRO_VOUTE_QP,
+    RESULTAT=FERRO_VOUTE_QP, CARA_ELEM=CARA,
+    CODIFICATION='EC2', TYPE_COMB='ELS_QP',
+    UNITE_CONTRAINTE='Pa', UNITE_DIMENSION='m', INST=1.0,
+    AFFE=_F(GROUP_MA='voute_inferieure', TYPE_STRUCTURE='2D',
+            C_INF=0.065, C_SUP=0.065, FCK=40.0E6, FYK=500.0E6,
+            GAMMA_S=1.15, GAMMA_C=1.5, ALPHA_CC=0.85, EYS=200000.0E6,
+            ALPHA_E=15.0, SIGS_ELS=200.0E6,
+            SIGC_INF_ELS=18.0E6, SIGC_SUP_ELS=18.0E6,
+            WMAX_INF=2.0E-4, WMAX_SUP=2.0E-4,
+            SIGC_ELS_QP=18.0E6, KT=0.4,
+            PHI_INF_X=0.040, PHI_SUP_X=0.040,
+            PHI_INF_Y=0.040, PHI_SUP_Y=0.040,
+            FERR_COMP='OUI', FERR_MIN='CODE',))
+
+# ── Parois C35/45, ep=1.50m ───────────────────────────────────────────────────
+FERRO_PAROIS_ELU = CALC_FERRAILLAGE(
+    reuse=FERRO_PAROIS_ELU,
+    RESULTAT=FERRO_PAROIS_ELU, CARA_ELEM=CARA,
+    CODIFICATION='EC2', TYPE_COMB='ELU',
+    UNITE_CONTRAINTE='Pa', UNITE_DIMENSION='m', INST=1.0,
+    AFFE=_F(GROUP_MA=PAROIS_LISTE, TYPE_STRUCTURE='2D',
+            C_INF=0.065, C_SUP=0.065, FCK=35.0E6, FYK=500.0E6,
+            GAMMA_S=1.15, GAMMA_C=1.5, ALPHA_CC=0.85, EYS=200000.0E6,
+            FERR_COMP='OUI', EPURE_CISA='OUI', RHO_ACIER=7850.0,
+            FERR_MIN='CODE',))
+
+FERRO_PAROIS_ELS = CALC_FERRAILLAGE(
+    reuse=FERRO_PAROIS_ELS,
+    RESULTAT=FERRO_PAROIS_ELS, CARA_ELEM=CARA,
+    CODIFICATION='EC2', TYPE_COMB='ELS',
+    UNITE_CONTRAINTE='Pa', UNITE_DIMENSION='m', INST=1.0,
+    AFFE=_F(GROUP_MA=PAROIS_LISTE, TYPE_STRUCTURE='2D',
+            C_INF=0.065, C_SUP=0.065, FCK=35.0E6, FYK=500.0E6,
+            GAMMA_S=1.15, GAMMA_C=1.5, ALPHA_CC=0.85, EYS=200000.0E6,
+            ALPHA_E=15.0, SIGS_ELS=200.0E6,
+            SIGC_INF_ELS=18.0E6, SIGC_SUP_ELS=18.0E6,
+            FERR_COMP='OUI', FERR_MIN='CODE',))
+
+FERRO_PAROIS_QP = CALC_FERRAILLAGE(
+    reuse=FERRO_PAROIS_QP,
+    RESULTAT=FERRO_PAROIS_QP, CARA_ELEM=CARA,
+    CODIFICATION='EC2', TYPE_COMB='ELS_QP',
+    UNITE_CONTRAINTE='Pa', UNITE_DIMENSION='m', INST=1.0,
+    AFFE=_F(GROUP_MA=PAROIS_LISTE, TYPE_STRUCTURE='2D',
+            C_INF=0.065, C_SUP=0.065, FCK=35.0E6, FYK=500.0E6,
+            GAMMA_S=1.15, GAMMA_C=1.5, ALPHA_CC=0.85, EYS=200000.0E6,
+            ALPHA_E=15.0, SIGS_ELS=200.0E6,
+            SIGC_INF_ELS=18.0E6, SIGC_SUP_ELS=18.0E6,
+            WMAX_INF=2.0E-4, WMAX_SUP=2.0E-4,
+            SIGC_ELS_QP=15.75E6, KT=0.4,
+            PHI_INF_X=0.040, PHI_SUP_X=0.040,
+            PHI_INF_Y=0.040, PHI_SUP_Y=0.040,
+            FERR_COMP='OUI', FERR_MIN='CODE',))
+
+# ==============================================================================
+# TABLEAUX DE RÉSULTATS
+# ==============================================================================
+
+GRP_RESSORTS = ('poi1_ressorts_zone_1','poi1_ressorts_zone_2','poi1_ressorts_zone_3',
+                'poi1_ressorts_zone_4','poi1_ressorts_zone_7','poi1_ressorts_zone_8')
+
+# Contrôle signe sous-pression : DZ DOIT être > 0 sur voute_inferieure
+TAB_CHECK_LC5 = POST_RELEVE_T(
+    ACTION=_F(OPERATION='EXTREMA', INTITULE='CHECK_DZ_voute_LC5',
+              RESULTAT=RESU_LC5, NOM_CHAM='DEPL',
+              GROUP_MA='voute_inferieure', NOM_CMP=('DZ',))
+)
+
+TAB_FLECHE_DALLE = POST_RELEVE_T(
+    ACTION=_F(OPERATION='EXTREMA', INTITULE='Fleche_dalle_ELS_vide_attin',
+              RESULTAT=COMB_ELS_VIDE_AT, NOM_CHAM='DEPL',
+              GROUP_MA='dalle_superieure', NOM_CMP=('DX','DY','DZ'))
+)
+
+TAB_FLECHE_VOUTE = POST_RELEVE_T(
+    ACTION=_F(OPERATION='EXTREMA', INTITULE='Fleche_voute_ELS_vide_SP',
+              RESULTAT=COMB_ELS_VIDE_SP, NOM_CHAM='DEPL',
+              GROUP_MA='voute_inferieure', NOM_CMP=('DX','DY','DZ'))
+)
+
+TAB_REAC_SOL_AT = POST_RELEVE_T(
+    ACTION=_F(OPERATION='EXTREMA', INTITULE='Reactions_sol_ELS_vide_attin',
+              RESULTAT=COMB_ELS_VIDE_AT, NOM_CHAM='REAC_NODA',
+              GROUP_MA=GRP_RESSORTS, NOM_CMP=('DZ',))
+)
+
+TAB_REAC_SOL_SP = POST_RELEVE_T(
+    ACTION=_F(OPERATION='EXTREMA', INTITULE='Reactions_sol_ELS_vide_SP',
+              RESULTAT=COMB_ELS_VIDE_SP, NOM_CHAM='REAC_NODA',
+              GROUP_MA=GRP_RESSORTS, NOM_CMP=('DZ',))
+)
+
+TAB_REAC_SOL_PLEIN = POST_RELEVE_T(
+    ACTION=_F(OPERATION='EXTREMA', INTITULE='Reactions_sol_ELS_plein',
+              RESULTAT=COMB_ELS_PLEIN, NOM_CHAM='REAC_NODA',
+              GROUP_MA=GRP_RESSORTS, NOM_CMP=('DZ',))
+)
+
+# ==============================================================================
+# EXPORTS MED POUR PARAVIS
+# ==============================================================================
+
+GRP_COQUES = ('dalle_superieure','voute_inferieure') + PAROIS_LISTE
+
+# ELS
+IMPR_RESU(FORMAT='MED', UNITE=90, RESU=(
+    _F(RESULTAT=COMB_ELS_VIDE_SP,
+       NOM_CHAM=('DEPL','SIGM_NOEU','EFGE_ELNO'),
+       GROUP_MA=GRP_COQUES, CARA_ELEM=CARA),
+    _F(RESULTAT=COMB_ELS_VIDE_SP,
+       NOM_CHAM=('REAC_NODA',), GROUP_MA=GRP_RESSORTS, CARA_ELEM=CARA),
+))
+IMPR_RESU(FORMAT='MED', UNITE=91, RESU=(
+    _F(RESULTAT=COMB_ELS_VIDE_AT,
+       NOM_CHAM=('DEPL','SIGM_NOEU','EFGE_ELNO'),
+       GROUP_MA=GRP_COQUES, CARA_ELEM=CARA),
+    _F(RESULTAT=COMB_ELS_VIDE_AT,
+       NOM_CHAM=('REAC_NODA',), GROUP_MA=GRP_RESSORTS, CARA_ELEM=CARA),
+))
+IMPR_RESU(FORMAT='MED', UNITE=92, RESU=(
+    _F(RESULTAT=COMB_ELS_VIDE_ST,
+       NOM_CHAM=('DEPL','SIGM_NOEU','EFGE_ELNO'),
+       GROUP_MA=GRP_COQUES, CARA_ELEM=CARA),
+    _F(RESULTAT=COMB_ELS_VIDE_ST,
+       NOM_CHAM=('REAC_NODA',), GROUP_MA=GRP_RESSORTS, CARA_ELEM=CARA),
+))
+IMPR_RESU(FORMAT='MED', UNITE=93, RESU=(
+    _F(RESULTAT=COMB_ELS_PLEIN,
+       NOM_CHAM=('DEPL','SIGM_NOEU','EFGE_ELNO'),
+       GROUP_MA=GRP_COQUES, CARA_ELEM=CARA),
+    _F(RESULTAT=COMB_ELS_PLEIN,
+       NOM_CHAM=('REAC_NODA',), GROUP_MA=GRP_RESSORTS, CARA_ELEM=CARA),
+))
+
+# ELU
+IMPR_RESU(FORMAT='MED', UNITE=94, RESU=(_F(RESULTAT=COMB_ELU_VIDE_AT,
+    NOM_CHAM=('DEPL','SIGM_NOEU','EFGE_ELNO'), GROUP_MA=GRP_COQUES, CARA_ELEM=CARA),))
+IMPR_RESU(FORMAT='MED', UNITE=95, RESU=(_F(RESULTAT=COMB_ELU_VIDE_SP,
+    NOM_CHAM=('DEPL','SIGM_NOEU','EFGE_ELNO'), GROUP_MA=GRP_COQUES, CARA_ELEM=CARA),))
+IMPR_RESU(FORMAT='MED', UNITE=96, RESU=(_F(RESULTAT=COMB_ELU_VIDE_ST,
+    NOM_CHAM=('DEPL','SIGM_NOEU','EFGE_ELNO'), GROUP_MA=GRP_COQUES, CARA_ELEM=CARA),))
+IMPR_RESU(FORMAT='MED', UNITE=97, RESU=(_F(RESULTAT=COMB_ELU_VIDE_PP,
+    NOM_CHAM=('DEPL','SIGM_NOEU','EFGE_ELNO'), GROUP_MA=GRP_COQUES, CARA_ELEM=CARA),))
+IMPR_RESU(FORMAT='MED', UNITE=98, RESU=(_F(RESULTAT=COMB_ELU_PLEIN,
+    NOM_CHAM=('DEPL','SIGM_NOEU','EFGE_ELNO'), GROUP_MA=GRP_COQUES, CARA_ELEM=CARA),))
+
+# Ferraillage
+# CALC_FERRAILLAGE est réentrant : le champ FERRAILLAGE est enrichi directement
+
+IMPR_RESU(FORMAT='MED', UNITE=99,  RESU=(_F(RESULTAT=FERRO_DALLE_ELU,
+    NOM_CHAM=('FERR_ELEM',), GROUP_MA='dalle_superieure', CARA_ELEM=CARA),))
+IMPR_RESU(FORMAT='MED', UNITE=102, RESU=(_F(RESULTAT=FERRO_DALLE_ELS,
+    NOM_CHAM=('FERR_ELEM',), GROUP_MA='dalle_superieure', CARA_ELEM=CARA),))
+IMPR_RESU(FORMAT='MED', UNITE=103, RESU=(_F(RESULTAT=FERRO_DALLE_QP,
+    NOM_CHAM=('FERR_ELEM',), GROUP_MA='dalle_superieure', CARA_ELEM=CARA),))
+IMPR_RESU(FORMAT='MED', UNITE=100, RESU=(_F(RESULTAT=FERRO_VOUTE_ELU,
+    NOM_CHAM=('FERR_ELEM',), GROUP_MA='voute_inferieure', CARA_ELEM=CARA),))
+IMPR_RESU(FORMAT='MED', UNITE=104, RESU=(_F(RESULTAT=FERRO_VOUTE_ELS,
+    NOM_CHAM=('FERR_ELEM',), GROUP_MA='voute_inferieure', CARA_ELEM=CARA),))
+IMPR_RESU(FORMAT='MED', UNITE=105, RESU=(_F(RESULTAT=FERRO_VOUTE_QP,
+    NOM_CHAM=('FERR_ELEM',), GROUP_MA='voute_inferieure', CARA_ELEM=CARA),))
+IMPR_RESU(FORMAT='MED', UNITE=101, RESU=(_F(RESULTAT=FERRO_PAROIS_ELU,
+    NOM_CHAM=('FERR_ELEM',), GROUP_MA=PAROIS_LISTE, CARA_ELEM=CARA),))
+IMPR_RESU(FORMAT='MED', UNITE=106, RESU=(_F(RESULTAT=FERRO_PAROIS_ELS,
+    NOM_CHAM=('FERR_ELEM',), GROUP_MA=PAROIS_LISTE, CARA_ELEM=CARA),))
+IMPR_RESU(FORMAT='MED', UNITE=107, RESU=(_F(RESULTAT=FERRO_PAROIS_QP,
+    NOM_CHAM=('FERR_ELEM',), GROUP_MA=PAROIS_LISTE, CARA_ELEM=CARA),))
+
+# ==============================================================================
+# TABLEAUX (bassin_v8.resu)
+# ==============================================================================
+
+IMPR_TABLE(TABLE=TAB_CHECK_LC5,      UNITE=8)
+IMPR_TABLE(TABLE=TAB_FLECHE_DALLE,   UNITE=8)
+IMPR_TABLE(TABLE=TAB_FLECHE_VOUTE,   UNITE=8)
+IMPR_TABLE(TABLE=TAB_REAC_SOL_AT,    UNITE=8)
+IMPR_TABLE(TABLE=TAB_REAC_SOL_SP,    UNITE=8)
+IMPR_TABLE(TABLE=TAB_REAC_SOL_PLEIN, UNITE=8)
+
+FIN()

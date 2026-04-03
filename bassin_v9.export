@@ -1,0 +1,38 @@
+P actions make_etude
+P version v2024
+P nom bassin_v9
+
+
+A memjeveux 8192.0
+A tpmax 36000
+
+F comm bassin_v9.comm D 1
+F mmed bassin_complet.med D 20
+
+F rmed resu_lc5.med R 82
+F rmed resu_lc6.med R 83
+F rmed resu_lc7.med R 84
+
+F rmed els_vide_sp.med R 90
+F rmed els_vide_at.med R 91
+F rmed els_vide_st.med R 92
+F rmed els_plein.med R 93
+
+F rmed elu_vide_at.med R 94
+F rmed elu_vide_sp.med R 95
+F rmed elu_vide_st.med R 96
+F rmed elu_vide_pp.med R 97
+F rmed elu_plein.med R 98
+
+F rmed ferro_dalle_elu.med R 99
+F rmed ferro_voute_elu.med R 100
+F rmed ferro_parois_elu.med R 101
+F rmed ferro_dalle_els.med R 102
+F rmed ferro_dalle_qp.med R 103
+F rmed ferro_voute_els.med R 104
+F rmed ferro_voute_qp.med R 105
+F rmed ferro_parois_els.med R 106
+F rmed ferro_parois_qp.med R 107
+
+F mess bassin_v9.mess R 6
+F resu bassin_v9.resu R 8

@@ -1,0 +1,870 @@
+setting '--memory' value to 58982.40 MB (keyword RESERVE_MEMOIRE)
+copying '/home/user/data/bassin_complet.med' to 'fort.20'...
+checking MPI initialization...
+using COMM_WORLD.
+MPI is initialized.
+Ouverture en écriture du fichier ./vola.1
+
+<INFO> Démarrage de l'exécution.
+
+                        -- CODE_ASTER -- VERSION : EXPLOITATION (stable) --                         
+                               Version 17.4.0 modifiée le 02/01/2026                                
+                              révision spack-local - branche 'v17.4.0'                              
+                                   Copyright EDF R&D 1991 - 2026                                    
+                                                                                                    
+                              Exécution du : Fri Apr  3 11:19:02 2026                               
+                                  Nom de la machine : 1e0ded9a5531                                  
+                                        Architecture : 64bit                                        
+                                    Type de processeur : x86_64                                     
+       Système d'exploitation : Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.36        
+                                  Langue des messages : en (UTF-8)                                  
+                                    Version de Python : 3.11.14                                     
+                                     Version de NumPy : 1.26.4                                      
+                                      Parallélisme MPI : actif                                      
+                                   Rang du processeur courant : 0                                   
+                               Nombre de processeurs MPI utilisés : 1                               
+                                    Parallélisme OpenMP : actif                                     
+                              Nombre de processus OpenMP utilisés : 1                               
+                               Version de la librairie HDF5 : 1.10.7                                
+                                Version de la librairie MED : 4.2.0                                 
+                               Version de la librairie MFront : 5.0.0                               
+                               Version de la librairie MUMPS : 5.6.2                                
+                              Version de la librairie PETSc : 3.24.0p0                              
+                              Version de la librairie SCOTCH : 7.0.10                               
+
+starting the execution...
+Valeur initiale du temps CPU maximum =   86400 secondes
+  Valeur du temps CPU maximum passé aux commandes =   77760 secondes
+  Réserve CPU prévue = 8640 secondes
+
+Ouverture en écriture du fichier ./glob.1
+
+Ouverture en écriture du fichier ./vola.1
+
+Ouverture en lecture du fichier
+/opt/spack/opt/spack/linux-zen2/code-aster-17.4.0-ecm2bfgr5obydotnlte6xilvggppqnap/lib64/aster/elem
+1
+
+Nom de la base                          :  ELEMBASE
+     Créée avec la version                   :  17.04.00
+     Nombre d'enregistrements utilisés       :  46
+     Nombre d'enregistrements maximum        :  512
+     Nombre d'enregistrements par fichier    :  512
+     Longueur d'enregistrement (octets)      :  819200
+     Nombre d'identificateurs utilisés       :  123
+     Taille maximum du répertoire            :  300
+     Pourcentage d'utilisation du répertoire :  41 %
+
+Ouverture en lecture du fichier
+/opt/spack/opt/spack/linux-zen2/code-aster-17.4.0-ecm2bfgr5obydotnlte6xilvggppqnap/lib64/aster/elem
+1
+
+Nom de la base                          :  ELEMBASE
+     Nombre d'enregistrements utilisés       :  46
+     Nombre d'enregistrements maximum        :  512
+     Nombre d'enregistrements par fichier    :  512
+     Longueur d'enregistrement (octets)      :  819200
+     Nombre total d'accès en lecture         :  64
+     Volume des accès en lecture             :         50.00 Mo.
+     Nombre total d'accès en écriture        :  0
+     Volume des accès en écriture            :          0.00 Mo.
+     Nombre d'identificateurs utilisés       :  123
+     Taille maximum du répertoire            :  300
+     Pourcentage d'utilisation du répertoire :  41 %
+
+Relecture des catalogues des éléments faite.
+
+Fin de lecture (durée  0.080026  s.) 
+
+                      Mémoire limite pour l'allocation dynamique : 59549.25 Mo                      
+                         ajouté à l'initialisation du processus : 648.18 Mo                         
+                              Limite cible du processus : 60197.43 Mo                               
+                         Taille limite des fichiers d'échange : 2048.00 Go                          
+# Mémoire (Mo) :   648.18 /   640.41 /   207.61 /   183.67 (VmPeak / VmSize / Optimum / Minimum)
+# Fin commande #0001   user+syst:        0.02s (syst:        0.39s, elaps:        0.43s)
+# ----------------------------------------------------------------------------------------------
+<INFO> Activation du mode parallélisme distribué.
+
+.. _stg1_txt20
+# ----------------------------------------------------------------------------------------------
+# Commande #0002 de bassin_v9.comm.changed.py, ligne 20
+MAIL = LIRE_MAILLAGE(FORMAT='MED',
+                     INFO=1,
+                     INFO_MED=0,
+                     NOM_MED='BASSIN_COMPLET',
+                     PARTITIONNEUR='PTSCOTCH',
+                     UNITE=20,
+                     VERI_MAIL=_F(APLAT=0.001,
+                                  VERIF='OUI'))
+
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <A> <MESH4_6>                                                                                  ║
+ ║                                                                                                ║
+ ║ Quand on utilise LIRE_MAILLAGE / PARTITIONNEUR, il est déconseillé de mettre                   ║
+ ║ le fichier MED en donnée et d'utiliser ensuite l'unité logique.                                ║
+ ║ Car le fichier MED est copié une première fois dans le répertoire de l'exécution               ║
+ ║ et doit être recopié une deuxième fois dans un répertoire partagé pour tous les processus.     ║
+ ║                                                                                                ║
+ ║ On conseille donc de ne pas mettre le fichier MED parmi les fichiers de données                ║
+ ║ et d'utiliser son chemin absolu.                                                               ║
+ ║                                                                                                ║
+ ║ Soit :                                                                                         ║
+ ║                                                                                                ║
+ ║ medfile = '/home/user/data/bassin_complet.med'                                                 ║
+ ║ DEFI_FICHIER(ACTION="ASSOCIER", FICHIER=medfile, UNITE=20, TYPE="BINARY", ACCES="OLD")         ║
+ ║ mesh = LIRE_MAILLAGE(FORMAT="MED", UNITE=20, PARTITIONNEUR="PTSCOTCH")                         ║
+ ║                                                                                                ║
+ ║ Soit :                                                                                         ║
+ ║                                                                                                ║
+ ║ medfile = '/home/user/data/bassin_complet.med'                                                 ║
+ ║ mesh = CA.ParallelMesh().readMedFile(medfile)                                                  ║
+ ║                                                                                                ║
+ ║ Il est nécessaire que le fichier MED soit dans un répertoire accessible à tous les processus   ║
+ ║ (par exemple dans /home, /scratch...).                                                         ║
+ ║                                                                                                ║
+ ║                                                                                                ║
+ ║ Ceci est une alarme. Si vous ne comprenez pas le sens de cette                                 ║
+ ║ alarme, vous pouvez obtenir des résultats inattendus !                                         ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+Copie de 'fort.20' vers '/tmp/lire_maillage_avfne_7e/mesh.med'
+Lecture du fichier partagé '/tmp/lire_maillage_avfne_7e/mesh.med'...
+Nom MED du maillage : BASSIN_COMPLET
+
+
+--------------------------------------------------------------------------------
+
+
+------------ MAILLAGE 00000001 - IMPRESSIONS NIVEAU  1 ------------
+
+
+NOMBRE DE NOEUDS                       33709
+
+NOMBRE DE MAILLES                     147937
+                              POI1                 7780
+                              SEG2                 9504
+                              TRIA3               53188
+                              TETRA4              77465
+
+NOMBRE DE GROUPES DE NOEUDS               18
+
+NOMBRE DE GROUPES DE MAILLES             104
+
+--------------------------------------------------------------------------------
+
+Vérification du maillage.
+
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <A> <MODELISA8_14>                                                                             ║
+ ║                                                                                                ║
+ ║ La maille POI1 1 est incluse dans une autre.                                                   ║
+ ║                                                                                                ║
+ ║                                                                                                ║
+ ║ Ceci est une alarme. Si vous ne comprenez pas le sens de cette                                 ║
+ ║ alarme, vous pouvez obtenir des résultats inattendus !                                         ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <A> <MODELISA8_14>                                                                             ║
+ ║                                                                                                ║
+ ║ La maille POI1 2 est incluse dans une autre.                                                   ║
+ ║                                                                                                ║
+ ║                                                                                                ║
+ ║ Ceci est une alarme. Si vous ne comprenez pas le sens de cette                                 ║
+ ║ alarme, vous pouvez obtenir des résultats inattendus !                                         ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <A> <MODELISA8_14>                                                                             ║
+ ║                                                                                                ║
+ ║ La maille POI1 3 est incluse dans une autre.                                                   ║
+ ║                                                                                                ║
+ ║                                                                                                ║
+ ║ Ceci est une alarme. Si vous ne comprenez pas le sens de cette                                 ║
+ ║ alarme, vous pouvez obtenir des résultats inattendus !                                         ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <A> <MODELISA8_14>                                                                             ║
+ ║                                                                                                ║
+ ║ La maille POI1 4 est incluse dans une autre.                                                   ║
+ ║                                                                                                ║
+ ║                                                                                                ║
+ ║ Ceci est une alarme. Si vous ne comprenez pas le sens de cette                                 ║
+ ║ alarme, vous pouvez obtenir des résultats inattendus !                                         ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <A> <MODELISA8_14>                                                                             ║
+ ║                                                                                                ║
+ ║ La maille POI1 5 est incluse dans une autre.                                                   ║
+ ║                                                                                                ║
+ ║                                                                                                ║
+ ║ Ceci est une alarme. Si vous ne comprenez pas le sens de cette                                 ║
+ ║ alarme, vous pouvez obtenir des résultats inattendus !                                         ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <A> <CATAMESS_41>                                                                              ║
+ ║                                                                                                ║
+ ║ Le message d'alarme 'MODELISA8_14' a été émis 5 fois, il ne sera plus affiché.                 ║
+ ║                                                                                                ║
+ ║                                                                                                ║
+ ║ Ceci est une alarme. Si vous ne comprenez pas le sens de cette                                 ║
+ ║ alarme, vous pouvez obtenir des résultats inattendus !                                         ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <A> <MODELISA8_13>                                                                             ║
+ ║                                                                                                ║
+ ║ Les mailles 13626 et 8108 sont doubles (même noeuds en support).                               ║
+ ║     Type de maille : SEG2                                                                      ║
+ ║                                                                                                ║
+ ║                                                                                                ║
+ ║ Ceci est une alarme. Si vous ne comprenez pas le sens de cette                                 ║
+ ║ alarme, vous pouvez obtenir des résultats inattendus !                                         ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <A> <MODELISA8_13>                                                                             ║
+ ║                                                                                                ║
+ ║ Les mailles 13627 et 8109 sont doubles (même noeuds en support).                               ║
+ ║     Type de maille : SEG2                                                                      ║
+ ║                                                                                                ║
+ ║                                                                                                ║
+ ║ Ceci est une alarme. Si vous ne comprenez pas le sens de cette                                 ║
+ ║ alarme, vous pouvez obtenir des résultats inattendus !                                         ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <A> <MODELISA8_13>                                                                             ║
+ ║                                                                                                ║
+ ║ Les mailles 13628 et 8110 sont doubles (même noeuds en support).                               ║
+ ║     Type de maille : SEG2                                                                      ║
+ ║                                                                                                ║
+ ║                                                                                                ║
+ ║ Ceci est une alarme. Si vous ne comprenez pas le sens de cette                                 ║
+ ║ alarme, vous pouvez obtenir des résultats inattendus !                                         ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <A> <MODELISA8_13>                                                                             ║
+ ║                                                                                                ║
+ ║ Les mailles 13629 et 8111 sont doubles (même noeuds en support).                               ║
+ ║     Type de maille : SEG2                                                                      ║
+ ║                                                                                                ║
+ ║                                                                                                ║
+ ║ Ceci est une alarme. Si vous ne comprenez pas le sens de cette                                 ║
+ ║ alarme, vous pouvez obtenir des résultats inattendus !                                         ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <A> <MODELISA8_13>                                                                             ║
+ ║                                                                                                ║
+ ║ Les mailles 13630 et 8112 sont doubles (même noeuds en support).                               ║
+ ║     Type de maille : SEG2                                                                      ║
+ ║                                                                                                ║
+ ║                                                                                                ║
+ ║ Ceci est une alarme. Si vous ne comprenez pas le sens de cette                                 ║
+ ║ alarme, vous pouvez obtenir des résultats inattendus !                                         ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <A> <CATAMESS_41>                                                                              ║
+ ║                                                                                                ║
+ ║ Le message d'alarme 'MODELISA8_13' a été émis 5 fois, il ne sera plus affiché.                 ║
+ ║                                                                                                ║
+ ║                                                                                                ║
+ ║ Ceci est une alarme. Si vous ne comprenez pas le sens de cette                                 ║
+ ║ alarme, vous pouvez obtenir des résultats inattendus !                                         ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <A> <MODELISA4_8>                                                                              ║
+ ║                                                                                                ║
+ ║ -> Phase de vérification du maillage : présence de mailles doubles (ou triples, ...)           ║
+ ║      Les mailles multiples sont des mailles de noms différents qui ont la même connectivité    ║
+ ║      (elles s'appuient sur les mêmes noeuds).                                                  ║
+ ║                                                                                                ║
+ ║   -> Risque & Conseil :                                                                        ║
+ ║      Le risque est de modéliser 2 fois (ou plus) l'espace. On peut par exemple avoir           ║
+ ║      un modèle 2 fois trop lourd ou 2 fois trop rigide.                                        ║
+ ║      Remarque : les mailles concernées sont imprimées dans le fichier "message".               ║
+ ║      Sur ce maillage, il est imprudent d'affecter des quantités avec le mot clé TOUT='OUI'.    ║
+ ║                                                                                                ║
+ ║                                                                                                ║
+ ║ Ceci est une alarme. Si vous ne comprenez pas le sens de cette                                 ║
+ ║ alarme, vous pouvez obtenir des résultats inattendus !                                         ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+# Résultat commande #0002 (LIRE_MAILLAGE): MAIL ('<00000001>') de type <ParallelMesh>
+# Mémoire (Mo) :   760.65 /   737.79 /   230.05 /   198.69 (VmPeak / VmSize / Optimum / Minimum)
+# Fin commande #0002   user+syst:        2.90s (syst:        0.54s, elaps:        3.48s)
+# ----------------------------------------------------------------------------------------------
+
+.. _stg1_txt27
+# ----------------------------------------------------------------------------------------------
+# Commande #0003 de bassin_v9.comm.changed.py, ligne 27
+BETON_C40 = DEFI_MATERIAU(ELAS=_F(B_ENDOGE=0.0,
+                                  COEF_AMOR=1.0,
+                                  E=35220000000.0,
+                                  K_DESSIC=0.0,
+                                  NU=0.2,
+                                  RHO=2500.0),
+                          INFO=1)
+
+# Résultat commande #0003 (DEFI_MATERIAU): BETON_C40 ('<00000003>') de type <Material>
+# Mémoire (Mo) :   760.65 /   737.79 /   230.05 /   198.69 (VmPeak / VmSize / Optimum / Minimum)
+# Fin commande #0003   user+syst:        0.03s (syst:        0.01s, elaps:        0.04s)
+# ----------------------------------------------------------------------------------------------
+
+.. _stg1_txt28
+# ----------------------------------------------------------------------------------------------
+# Commande #0004 de bassin_v9.comm.changed.py, ligne 28
+BETON_C35 = DEFI_MATERIAU(ELAS=_F(B_ENDOGE=0.0,
+                                  COEF_AMOR=1.0,
+                                  E=34077000000.0,
+                                  K_DESSIC=0.0,
+                                  NU=0.2,
+                                  RHO=2500.0),
+                          INFO=1)
+
+# Résultat commande #0004 (DEFI_MATERIAU): BETON_C35 ('<00000004>') de type <Material>
+# Mémoire (Mo) :   760.65 /   737.79 /   230.05 /   198.69 (VmPeak / VmSize / Optimum / Minimum)
+# Fin commande #0004   user+syst:        0.03s (syst:        0.00s, elaps:        0.04s)
+# ----------------------------------------------------------------------------------------------
+
+.. _stg1_txt29
+# ----------------------------------------------------------------------------------------------
+# Commande #0005 de bassin_v9.comm.changed.py, ligne 29
+BETON_C16 = DEFI_MATERIAU(ELAS=_F(B_ENDOGE=0.0,
+                                  COEF_AMOR=1.0,
+                                  E=29000000000.0,
+                                  K_DESSIC=0.0,
+                                  NU=0.2,
+                                  RHO=2500.0),
+                          INFO=1)
+
+# Résultat commande #0005 (DEFI_MATERIAU): BETON_C16 ('<00000005>') de type <Material>
+# Mémoire (Mo) :   760.65 /   737.79 /   230.05 /   198.69 (VmPeak / VmSize / Optimum / Minimum)
+# Fin commande #0005   user+syst:        0.03s (syst:        0.00s, elaps:        0.03s)
+# ----------------------------------------------------------------------------------------------
+
+.. _stg1_txt33
+# ----------------------------------------------------------------------------------------------
+# Commande #0006 de bassin_v9.comm.changed.py, ligne 33
+MAT_CB = DEFI_MATERIAU(DIS_CONTACT=_F(CONTACT='1D',
+                                      KP=0.0,
+                                      KT=0.0,
+                                      KT1=0.0,
+                                      KT2=0.0,
+                                      RIGI_NOR=1.0),
+                       INFO=1)
+
+# Résultat commande #0006 (DEFI_MATERIAU): MAT_CB ('<00000006>') de type <Material>
+# Mémoire (Mo) :   760.65 /   737.79 /   230.05 /   198.69 (VmPeak / VmSize / Optimum / Minimum)
+# Fin commande #0006   user+syst:        0.03s (syst:        0.00s, elaps:        0.03s)
+# ----------------------------------------------------------------------------------------------
+
+.. _stg1_txt36
+# ----------------------------------------------------------------------------------------------
+# Commande #0007 de bassin_v9.comm.changed.py, ligne 36
+LINST = DEFI_LIST_REEL(INFO=1,
+                       VALE=(0.0, 0.05, 1.0))
+
+# Résultat commande #0007 (DEFI_LIST_REEL): LINST ('<00000007>') de type <ListOfFloats>
+# Mémoire (Mo) :   760.65 /   737.79 /   230.05 /   198.69 (VmPeak / VmSize / Optimum / Minimum)
+# Fin commande #0007   user+syst:        0.01s (syst:        0.00s, elaps:        0.00s)
+# ----------------------------------------------------------------------------------------------
+
+.. _stg1_txt52
+# ----------------------------------------------------------------------------------------------
+# Commande #0008 de bassin_v9.comm.changed.py, ligne 52
+CHMAT = AFFE_MATERIAU(AFFE=(_F(GROUP_MA='dalle_superieure',
+                               MATER=BETON_C40),
+                            _F(GROUP_MA='voute_inferieure',
+                               MATER=BETON_C40),
+                            _F(GROUP_MA='bna_volume',
+                               MATER=BETON_C16),
+                            _F(GROUP_MA=('paroi_N_z1_1', 'paroi_N_z1_2', 'paroi_N_z1_3', 'paroi_N_z1_4', 'paroi_N_z1_5', 'paroi_N_z12_1', 'paroi_N_z12_2', 'paroi_N_z12_3', 'paroi_N_z12_4', 'paroi_N_z7_1', 'paroi_N_z7_2', 'paroi_N_z7_3', 'paroi_N_z7_4', 'paroi_N_z7_5', 'paroi_N_z74_1', 'paroi_N_z74_2', 'paroi_N_z74_3', 'paroi_N_z74_4', 'paroi_N_z4_1', 'paroi_N_z4_2', 'paroi_N_z4_3', 'paroi_N_z4_4', 'paroi_N_z4_5', 'paroi_N_z4_6', 'paroi_S_z8_1', 'paroi_S_z8_2', 'paroi_S_z8_3', 'paroi_S_z8_4', 'paroi_S_z8_5', 'paroi_S_z2_1', 'paroi_S_z2_2', 'paroi_S_z2_3', 'paroi_S_z2_4', 'paroi_S_z3_1', 'paroi_S_z3_2', 'paroi_S_z3_3', 'paroi_S_z3_4', 'paroi_S_z4_1', 'paroi_S_z4_2', 'paroi_S_z4_3', 'paroi_S_z4_4', 'paroi_S_z4_5', 'paroi_S_z4_6'),
+                               MATER=BETON_C35),
+                            _F(GROUP_MA=('seg2_ressorts_zone_1', 'seg2_ressorts_zone_2', 'seg2_ressorts_zone_3', 'seg2_ressorts_zone_4', 'seg2_ressorts_zone_7', 'seg2_ressorts_zone_8'),
+                               MATER=MAT_CB)),
+                      INFO=1,
+                      MAILLAGE=MAIL)
+
+# Résultat commande #0008 (AFFE_MATERIAU): CHMAT ('<00000008>') de type <MaterialField>
+# Mémoire (Mo) :   760.65 /   737.79 /   230.05 /   198.69 (VmPeak / VmSize / Optimum / Minimum)
+# Fin commande #0008   user+syst:        0.03s (syst:        0.00s, elaps:        0.04s)
+# ----------------------------------------------------------------------------------------------
+
+.. _stg1_txt69
+# ----------------------------------------------------------------------------------------------
+# Commande #0009 de bassin_v9.comm.changed.py, ligne 69
+MODELE = AFFE_MODELE(AFFE=(_F(GROUP_MA='dalle_superieure',
+                              MODELISATION='DKT',
+                              PHENOMENE='MECANIQUE'),
+                           _F(GROUP_MA='voute_inferieure',
+                              MODELISATION='DKT',
+                              PHENOMENE='MECANIQUE'),
+                           _F(GROUP_MA='bna_volume',
+                              MODELISATION='3D',
+                              PHENOMENE='MECANIQUE'),
+                           _F(GROUP_MA=('paroi_N_z1_1', 'paroi_N_z1_2', 'paroi_N_z1_3', 'paroi_N_z1_4', 'paroi_N_z1_5', 'paroi_N_z12_1', 'paroi_N_z12_2', 'paroi_N_z12_3', 'paroi_N_z12_4', 'paroi_N_z7_1', 'paroi_N_z7_2', 'paroi_N_z7_3', 'paroi_N_z7_4', 'paroi_N_z7_5', 'paroi_N_z74_1', 'paroi_N_z74_2', 'paroi_N_z74_3', 'paroi_N_z74_4', 'paroi_N_z4_1', 'paroi_N_z4_2', 'paroi_N_z4_3', 'paroi_N_z4_4', 'paroi_N_z4_5', 'paroi_N_z4_6', 'paroi_S_z8_1', 'paroi_S_z8_2', 'paroi_S_z8_3', 'paroi_S_z8_4', 'paroi_S_z8_5', 'paroi_S_z2_1', 'paroi_S_z2_2', 'paroi_S_z2_3', 'paroi_S_z2_4', 'paroi_S_z3_1', 'paroi_S_z3_2', 'paroi_S_z3_3', 'paroi_S_z3_4', 'paroi_S_z4_1', 'paroi_S_z4_2', 'paroi_S_z4_3', 'paroi_S_z4_4', 'paroi_S_z4_5', 'paroi_S_z4_6'),
+                              MODELISATION='DKT',
+                              PHENOMENE='MECANIQUE'),
+                           _F(GROUP_MA=('seg2_ressorts_zone_1', 'seg2_ressorts_zone_2', 'seg2_ressorts_zone_3', 'seg2_ressorts_zone_4', 'seg2_ressorts_zone_7', 'seg2_ressorts_zone_8'),
+                              MODELISATION='DIS_T',
+                              PHENOMENE='MECANIQUE'),
+                           _F(GROUP_MA='poi1_parois',
+                              MODELISATION='DIS_T',
+                              PHENOMENE='MECANIQUE')),
+                     DISTRIBUTION=_F(METHODE='CENTRALISE'),
+                     INFO=1,
+                     MAILLAGE=MAIL,
+                     VERI_FORMULATION_IFS='OUI',
+                     VERI_JACOBIEN='OUI',
+                     VERI_NORM_IFS='OUI',
+                     VERI_PLAN='OUI')
+
+Sur les 147937 mailles du maillage 00000001, on a demandé l'affectation de 122565, on a pu en
+affecter 122565.
+Modélisation     Formulation      Type maille  Élément fini     Nombre
+DIS_T            _                SEG2         MECA_DIS_T_L     5192
+DIS_T            _                POI1         MECA_DIS_T_N     7780
+3D               _                TETRA4       MECA_TETRA4      77465
+DKT              _                TRIA3        MEDKTR3          32128
+#2      Calculs elementaires et assemblages               CPU (USER+SYST/SYST/ELAPS):      0.03      0.00      0.03
+#4      Communications MPI                                CPU (USER+SYST/SYST/ELAPS):      0.00      0.00      0.00
+# Résultat commande #0009 (AFFE_MODELE): MODELE ('<00000009>') de type <Model>
+# Mémoire (Mo) :   866.52 /   866.52 /   239.43 /   214.71 (VmPeak / VmSize / Optimum / Minimum)
+# Fin commande #0009   user+syst:        0.39s (syst:        0.00s, elaps:        0.42s)
+# ----------------------------------------------------------------------------------------------
+
+.. _stg1_txt87
+# ----------------------------------------------------------------------------------------------
+# Commande #0010 de bassin_v9.comm.changed.py, ligne 87
+CARA = AFFE_CARA_ELEM(COQUE=(_F(A_CIS=0.8333333,
+                                COEF_RIGI_DRZ=1e-05,
+                                COQUE_NCOU=1,
+                                EPAIS=0.6,
+                                GROUP_MA='dalle_superieure',
+                                MODI_METRIQUE='NON'),
+                             _F(A_CIS=0.8333333,
+                                COEF_RIGI_DRZ=1e-05,
+                                COQUE_NCOU=1,
+                                EPAIS=1.0,
+                                GROUP_MA='voute_inferieure',
+                                MODI_METRIQUE='NON'),
+                             _F(A_CIS=0.8333333,
+                                COEF_RIGI_DRZ=1e-05,
+                                COQUE_NCOU=1,
+                                EPAIS=1.5,
+                                GROUP_MA=('paroi_N_z1_1', 'paroi_N_z1_2', 'paroi_N_z1_3', 'paroi_N_z1_4', 'paroi_N_z1_5', 'paroi_N_z12_1', 'paroi_N_z12_2', 'paroi_N_z12_3', 'paroi_N_z12_4', 'paroi_N_z7_1', 'paroi_N_z7_2', 'paroi_N_z7_3', 'paroi_N_z7_4', 'paroi_N_z7_5', 'paroi_N_z74_1', 'paroi_N_z74_2', 'paroi_N_z74_3', 'paroi_N_z74_4', 'paroi_N_z4_1', 'paroi_N_z4_2', 'paroi_N_z4_3', 'paroi_N_z4_4', 'paroi_N_z4_5', 'paroi_N_z4_6', 'paroi_S_z8_1', 'paroi_S_z8_2', 'paroi_S_z8_3', 'paroi_S_z8_4', 'paroi_S_z8_5', 'paroi_S_z2_1', 'paroi_S_z2_2', 'paroi_S_z2_3', 'paroi_S_z2_4', 'paroi_S_z3_1', 'paroi_S_z3_2', 'paroi_S_z3_3', 'paroi_S_z3_4', 'paroi_S_z4_1', 'paroi_S_z4_2', 'paroi_S_z4_3', 'paroi_S_z4_4', 'paroi_S_z4_5', 'paroi_S_z4_6'),
+                                MODI_METRIQUE='NON')),
+                      DISCRET=(_F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z1_1',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 1152276261.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z1_2',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 44796709.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z1_3',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 9407369.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z1_4',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 27036305.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z1_5',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 45457466.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z12_1',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 198284398.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z12_2',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 20098370.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z12_3',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 21438262.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z12_4',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 45172345.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z7_1',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 132492662.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z7_2',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 23989842.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z7_3',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 49874085.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z7_4',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 54249005.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z7_5',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 45100452.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z74_1',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 221982152.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z74_2',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 20872087.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z74_3',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 21692699.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z74_4',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 43774648.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z4_1',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 991049382.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z4_2',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 113434726.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z4_3',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 118917893.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z4_4',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 210099660.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z4_5',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 111097733.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_N_z4_6',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 170556066.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z8_1',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 1275721953.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z8_2',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 50935816.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z8_3',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 10738825.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z8_4',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 31072736.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z8_5',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 52221453.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z2_1',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 169556424.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z2_2',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 133128926.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z2_3',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 113606079.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z2_4',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 73961554.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z3_1',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 278957195.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z3_2',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 63401610.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z3_3',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 62971200.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z3_4',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 64834089.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z4_1',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 1139063422.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z4_2',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 130395495.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z4_3',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 136630769.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z4_4',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 241495792.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z4_5',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 127652775.0, 0.0)),
+                               _F(CARA='K_T_D_N',
+                                  GROUP_MA='poi1_paroi_S_z4_6',
+                                  REPERE='GLOBAL',
+                                  SYME='OUI',
+                                  VALE=(0.0, 196022306.0, 0.0))),
+                      INFO=1,
+                      MODELE=MODELE,
+                      RIGI_PARASOL=(_F(CARA='K_T_D_L',
+                                       COEF_GROUP=1.0,
+                                       COOR_CENTRE=(130.0, 0.0, -23.4431),
+                                       GROUP_MA='voute_zone_1',
+                                       GROUP_MA_SEG2='seg2_ressorts_zone_1',
+                                       REPERE='GLOBAL',
+                                       VALE=(0.0, 0.0, 13700000.0)),
+                                    _F(CARA='K_T_D_L',
+                                       COEF_GROUP=1.0,
+                                       COOR_CENTRE=(130.0, 0.0, -23.4431),
+                                       GROUP_MA='voute_zone_2',
+                                       GROUP_MA_SEG2='seg2_ressorts_zone_2',
+                                       REPERE='GLOBAL',
+                                       VALE=(0.0, 0.0, 6000000.0)),
+                                    _F(CARA='K_T_D_L',
+                                       COEF_GROUP=1.0,
+                                       COOR_CENTRE=(130.0, 0.0, -23.4431),
+                                       GROUP_MA='voute_zone_3',
+                                       GROUP_MA_SEG2='seg2_ressorts_zone_3',
+                                       REPERE='GLOBAL',
+                                       VALE=(0.0, 0.0, 9700000.0)),
+                                    _F(CARA='K_T_D_L',
+                                       COEF_GROUP=1.0,
+                                       COOR_CENTRE=(130.0, 0.0, -23.4431),
+                                       GROUP_MA='voute_zone_4',
+                                       GROUP_MA_SEG2='seg2_ressorts_zone_4',
+                                       REPERE='GLOBAL',
+                                       VALE=(0.0, 0.0, 13200000.0)),
+                                    _F(CARA='K_T_D_L',
+                                       COEF_GROUP=1.0,
+                                       COOR_CENTRE=(130.0, 0.0, -23.4431),
+                                       GROUP_MA='voute_zone_7',
+                                       GROUP_MA_SEG2='seg2_ressorts_zone_7',
+                                       REPERE='GLOBAL',
+                                       VALE=(0.0, 0.0, 3000000.0)),
+                                    _F(CARA='K_T_D_L',
+                                       COEF_GROUP=1.0,
+                                       COOR_CENTRE=(130.0, 0.0, -23.4431),
+                                       GROUP_MA='voute_zone_8',
+                                       GROUP_MA_SEG2='seg2_ressorts_zone_8',
+                                       REPERE='GLOBAL',
+                                       VALE=(0.0, 0.0, 3300000.0))))
+
+
+     LE MODELE 00000009 CONTIENT : 
+                                    12972 ELEMENT(S) DISCRET         
+                                    32128 ELEMENT(S) COQUE           
+                                    77465 ELEMENT(S) MASSIF          
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <EXCEPTION> <AFFECARAELEM_99>                                                                  ║
+ ║                                                                                                ║
+ ║ AFFE_CARA_ELEM / RIGI_PARASOL                                                                  ║
+ ║ Il n'est actuellement pas possible d'utiliser un maillage partitionné pour un calcul           ║
+ ║ parallèle.                                                                                     ║
+ ║                                                                                                ║
+ ║ Vous avez utilisé PARTITIONNEUR="PTSCOTCH", lors du LIRE_MAILLAGE                              ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+Destruction du concept '0000000a' suite à l'erreur précédente.
+
+# Résultat commande #0010 (AFFE_CARA_ELEM): CARA ('<0000000a>') de type <ElementaryCharacteristics>
+# Dépend de :
+# - MODELE ('<00000009>') de type <Model>
+# Mémoire (Mo) :   866.52 /   866.52 /   239.43 /   214.71 (VmPeak / VmSize / Optimum / Minimum)
+# Fin commande #0010   user+syst:        0.13s (syst:        0.00s, elaps:        0.14s)
+# ----------------------------------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/opt/spack/var/spack/environments/simvia_env/.spack-env/view/lib/python3.11/site-packages/mpi4py/__main__.py", line 7, in <module>
+    main()
+  File "/opt/spack/var/spack/environments/simvia_env/.spack-env/view/lib/python3.11/site-packages/mpi4py/run.py", line 230, in main
+    run_command_line(args)
+  File "/opt/spack/var/spack/environments/simvia_env/.spack-env/view/lib/python3.11/site-packages/mpi4py/run.py", line 47, in run_command_line
+    run_path(sys.argv[0], run_name='__main__')
+  File "<frozen runpy>", line 291, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "bassin_v9.comm.changed.py", line 87, in <module>
+    CARA = AFFE_CARA_ELEM(
+           ^^^^^^^^^^^^^^^
+  File "/opt/spack/opt/spack/linux-zen2/code-aster-17.4.0-ecm2bfgr5obydotnlte6xilvggppqnap/lib64/aster/code_aster/Supervis/ExecuteCommand.py", line 183, in run
+    return cmd.run_(**kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/opt/spack/opt/spack/linux-zen2/code-aster-17.4.0-ecm2bfgr5obydotnlte6xilvggppqnap/lib64/aster/code_aster/Supervis/ExecuteCommand.py", line 226, in run_
+    self.exec_(keywords)
+  File "/opt/spack/opt/spack/linux-zen2/code-aster-17.4.0-ecm2bfgr5obydotnlte6xilvggppqnap/lib64/aster/code_aster/Supervis/ExecuteCommand.py", line 516, in exec_
+    self._call_oper(syntax)
+  File "/opt/spack/opt/spack/linux-zen2/code-aster-17.4.0-ecm2bfgr5obydotnlte6xilvggppqnap/lib64/aster/code_aster/Supervis/ExecuteCommand.py", line 282, in _call_oper
+    return libaster.call_oper(syntax, 0)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+libaster.AsterError: 
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <EXCEPTION> <AFFECARAELEM_99>                                                                  ║
+ ║                                                                                                ║
+ ║ AFFE_CARA_ELEM / RIGI_PARASOL                                                                  ║
+ ║ Il n'est actuellement pas possible d'utiliser un maillage partitionné pour un calcul           ║
+ ║ parallèle.                                                                                     ║
+ ║                                                                                                ║
+ ║ Vous avez utilisé PARTITIONNEUR="PTSCOTCH", lors du LIRE_MAILLAGE                              ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+
+Exception: Trying to close the database after an uncaught exception...
+
+
+Publishing the result of the current command AFFE_CARA_ELEM...
+
+No database in results, objects not saved on processor #0
+
+ ╔════════════════════════════════════════════════════════════════════════════════════════════════╗
+ ║ <I> <CATAMESS_89>                                                                              ║
+ ║                                                                                                ║
+ ║ Liste des alarmes émises lors de l'exécution du calcul.                                        ║
+ ║                                                                                                ║
+ ║     Les alarmes que vous avez choisies d'ignorer sont précédées de (*).                        ║
+ ║     Nombre d'occurrences pour chacune des alarmes :                                            ║
+ ║            MESH4_6              émise    1 fois                                                ║
+ ║            MODELISA4_8          émise    1 fois                                                ║
+ ║            MODELISA8_13         émise 14306 fois                                               ║
+ ║            MODELISA8_14         émise 7780 fois                                                ║
+ ╚════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+<I> <FIN> ARRET NORMAL DANS "FIN" PAR APPEL A "JEFINI".
+  
+ <I> <FIN> MEMOIRE JEVEUX MINIMALE REQUISE POUR L'EXECUTION :                     214.71 Mo
+ <I> <FIN> MEMOIRE JEVEUX OPTIMALE REQUISE POUR L'EXECUTION :                     239.43 Mo
+ <I> <FIN> MAXIMUM DE MEMOIRE UTILISEE PAR LE PROCESSUS LORS DE L'EXECUTION :     874.22 Mo
+  
+ <I>       FERMETURE DES BASES EFFECTUEE
+  
+   STATISTIQUES CONCERNANT L'ALLOCATION DYNAMIQUE :
+     TAILLE CUMULEE MAXIMUM            :                  239  Mo.
+     TAILLE CUMULEE LIBEREE            :                  804  Mo.
+     NOMBRE TOTAL D'ALLOCATIONS        :              7657559
+     NOMBRE TOTAL DE LIBERATIONS       :              7657145
+     APPELS AU MECANISME DE LIBERATION :                    0
+     TAILLE MEMOIRE CUMULEE RECUPEREE  :                    0  Mo.
+     VOLUME DES LECTURES               :                    0  Mo.
+     VOLUME DES ECRITURES              :                    0  Mo.
+  
+   MEMOIRE JEVEUX MINIMALE REQUISE POUR L'EXECUTION :     214.71 Mo
+     - IMPOSE DE NOMBREUX ACCES DISQUE
+     - RALENTIT LA VITESSE D'EXECUTION
+   MEMOIRE JEVEUX OPTIMALE REQUISE POUR L'EXECUTION :     239.43 Mo
+     - LIMITE LES ACCES DISQUE
+     - AMELIORE LA VITESSE D'EXECUTION
+   MAXIMUM DE MEMOIRE UTILISEE PAR LE PROCESSUS     :     874.22 Mo
+     - COMPREND LA MEMOIRE CONSOMMEE PAR  JEVEUX, 
+       LE SUPERVISEUR PYTHON, LES LIBRAIRIES EXTERNES
+  
+ <I>       FIN D'EXECUTION LE : VE-03-AVRI-2026 11:19:06
+INFO './glob.1' deleted
+Deleting './glob.2': No such file or directory
+INFO './vola.1' deleted
+Deleting './vola.2': No such file or directory
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 0 in communicator MPI_COMM_WORLD
+  Proc: [[52645,0],0]
+  Errorcode: 1
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
+
+EXECUTION_CODE_ASTER_EXIT_11=1
+
+
+
+------------------------------------------------------------
+--- DIAGNOSTIC JOB : <S>_ERROR
+------------------------------------------------------------
+
